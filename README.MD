@@ -99,15 +99,13 @@ Bibliotecadispo/
 
 ## Front-end
 
-- HTML
-- CSS
+- typescript
 - JavaScript
 - Vite
 
 ## Back-end
 
 - TypeScript
-- Cloudflare Workers
 - Bun Runtime
 
 ## Banco de Dados
@@ -220,7 +218,6 @@ desenvolvida com **React Native** e **Expo**.
 
 ### Telas do Aplicativo Mobile
 
-A pasta `app/` possui as principais interfaces do aplicativo:
 
 - `index.tsx` → tela inicial;
 - `login.tsx` → tela de login;
@@ -234,9 +231,6 @@ A pasta `app/` possui as principais interfaces do aplicativo:
 - `_layout.tsx` → configuração do layout e da navegação das telas.
 
 ### Serviços
-
-A pasta `services/` centraliza a comunicação da aplicação mobile com o
-back-end:
 
 - `api.ts` → responsável pelas requisições à API;
 - `auth.ts` → responsável pelos serviços relacionados à autenticação.
@@ -324,7 +318,7 @@ web/schema-postgres.sql
 
 # Desenvolvimento
 
-Projeto desenvolvido para fins acadêmicos na disciplina de Programação Web.
+Projeto desenvolvido para fins acadêmicos na disciplina de Programação para dispositivos moveis.
 
 ### Integrante
 
