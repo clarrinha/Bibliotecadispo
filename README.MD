@@ -78,26 +78,21 @@ O sistema permite o gerenciamento completo do acervo bibliográfico, incluindo c
 
 ---
 
-#  Arquitetura do Projeto
+## Arquitetura do Projeto
 
-O sistema está dividido em duas camadas principais:
+O sistema foi desenvolvido utilizando uma arquitetura dividida em três
+principais partes: **Web**, **Mobile** e **Back-end**. Essa organização
+permite separar as responsabilidades do sistema, facilitando a manutenção,
+a evolução e a reutilização dos serviços.
 
-### Front-end (`web/`)
-
-Responsável pela interface do usuário, páginas HTML, estilização, navegação e comunicação com a API.
-
-### Back-end (`functions/`)
-
-Responsável pelas regras de negócio, processamento das requisições, endpoints da API e integração com o banco de dados.
-
-### Banco de Dados
-
-O banco de dados é modelado em PostgreSQL e sua estrutura está definida no arquivo:
+### Estrutura do Projeto
 
 ```text
-schema-postgres.sql
-```
-
+Bibliotecadispo/
+├── functions/          # Back-end e API
+├── web/                # Aplicação Web
+├── mobile/             # Aplicação Mobile
+└── README.md           # Documentação do projeto
 ---
 
 #  Tecnologias Utilizadas
@@ -127,10 +122,11 @@ schema-postgres.sql
 
 ---
 
-#  Estrutura do Projeto
+# Estrutura do Projeto
 
 ```bash
 BIBLIOTECAWEB/
+
 │
 ├── doc/
 │   └── README.md
@@ -165,10 +161,89 @@ BIBLIOTECAWEB/
 │   ├── bun.lock
 │   └── .gitignore
 │
+├── mobile/
+│   ├── .claude/
+│   ├── .expo/
+│   ├── .vscode/
+│   ├── assets/
+│   ├── node_modules/
+│   ├── scripts/
+│   │
+│   ├── src/
+│   │
+│   ├── app/
+│   │   ├── _layout.tsx
+│   │   ├── autores.tsx
+│   │   ├── categorias.tsx
+│   │   ├── emprestimos.tsx
+│   │   ├── explore.tsx
+│   │   ├── index.tsx
+│   │   ├── livros.tsx
+│   │   ├── login.tsx
+│   │   ├── membros.tsx
+│   │   └── registro.tsx
+│   │
+│   ├── components/
+│   ├── constants/
+│   │   └── theme.ts
+│   │
+│   ├── hooks/
+│   │
+│   ├── services/
+│   │   ├── api.ts
+│   │   └── auth.ts
+│   │
+│   ├── global.css
+│   ├── package.json
+│   └── tsconfig.json
+│
 ├── fork.json
 └── .gitignore
+
 ```
 
+### Estrutura da Aplicação Mobile
+
+A pasta `mobile/` contém a versão mobile do sistema de biblioteca,
+desenvolvida com **React Native** e **Expo**.
+
+- **`app/`** → contém as telas da aplicação e a configuração de navegação utilizando Expo Router.
+- **`components/`** → contém componentes reutilizáveis da aplicação.
+- **`constants/`** → contém constantes e configurações visuais, como o tema da aplicação.
+- **`hooks/`** → contém hooks personalizados utilizados pela aplicação.
+- **`services/`** → responsável pela comunicação com a API e pelos serviços de autenticação.
+- **`assets/`** → contém imagens, ícones e outros recursos utilizados no aplicativo.
+- **`scripts/`** → contém scripts auxiliares do projeto.
+- **`global.css`** → contém estilos globais utilizados na aplicação.
+- **`package.json`** → contém as dependências e configurações do projeto mobile.
+- **`tsconfig.json`** → contém as configurações do TypeScript.
+
+### Telas do Aplicativo Mobile
+
+A pasta `app/` possui as principais interfaces do aplicativo:
+
+- `index.tsx` → tela inicial;
+- `login.tsx` → tela de login;
+- `registro.tsx` → tela de cadastro;
+- `livros.tsx` → gerenciamento de livros;
+- `autores.tsx` → gerenciamento de autores;
+- `categorias.tsx` → gerenciamento de categorias;
+- `membros.tsx` → gerenciamento de membros;
+- `emprestimos.tsx` → gerenciamento de empréstimos;
+- `explore.tsx` → tela de exploração;
+- `_layout.tsx` → configuração do layout e da navegação das telas.
+
+### Serviços
+
+A pasta `services/` centraliza a comunicação da aplicação mobile com o
+back-end:
+
+- `api.ts` → responsável pelas requisições à API;
+- `auth.ts` → responsável pelos serviços relacionados à autenticação.
+
+Dessa forma, as aplicações **Web** e **Mobile** utilizam o back-end
+presente em `functions/`, mantendo a comunicação com os dados e as
+regras de negócio centralizadas.
 ---
 
 #  Módulos do Sistema
@@ -185,63 +260,46 @@ BIBLIOTECAWEB/
 ---
 
 #  Como Executar o Projeto
+## Executar o Aplicativo Mobile
 
-## 1 Clonar o Repositório
-
-```bash
-git clone https://github.com/clarrinha/BiBliotecaWeb
-```
-
-## 2️ Entrar na Pasta do Projeto
+### 1. Entrar na Pasta do Mobile
 
 ```bash
-cd bibliotecaweb
+cd mobile
 ```
 
----
-
-## 3️ Instalar Dependências do Back-end
+### 2. Instalar as Dependências
 
 ```bash
-cd functions
-bun install
+npm install
 ```
 
----
-
-## 4️ Executar o Back-end
+### 3. Executar o Aplicativo
 
 ```bash
-bun run dev
+npx expo start
 ```
 
----
+Após iniciar o Expo, será possível executar o aplicativo utilizando o
+**Android Emulator** ou o **Expo Go**.
 
-## 5️ Instalar Dependências do Front-end
+### 4. Executar Diretamente no Android Emulator
+
+Com o emulador Android aberto, execute:
 
 ```bash
-cd ../web
-bun install
+npx expo start --android
 ```
 
----
+O aplicativo será iniciado automaticamente no emulador Android.
 
-## 6️ Executar o Front-end
+### Comandos Resumidos
 
 ```bash
-bun run dev
+cd mobile
+npm install
+npx expo start --android
 ```
-
----
-
-## 7️ Acessar o Sistema
-
-Após iniciar o projeto, acesse:
-
-```text
-http://localhost:3000
-```
-
 ---
 
 #  Banco de Dados
@@ -274,4 +332,12 @@ Projeto desenvolvido para fins acadêmicos na disciplina de Programação Web.
 
 # Diagrama de Classes e Casos de Uso
 
-![alt text](image.png)
+# 📊 Diagrama de Classes e Casos de Uso
+
+## Diagrama de Casos de Uso
+
+![Diagrama de Casos de Uso](doc/diagrama%20de%20casos%20de%20uso.jpg)
+
+## Diagrama de Classes
+
+![Diagrama de Classes](doc/diagrama%20de%20classes.jpg)
