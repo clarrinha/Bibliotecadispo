@@ -326,7 +326,7 @@ Projeto desenvolvido para fins acadêmicos na disciplina de Programação para d
 
 # Diagrama de Classes e Casos de Uso
 
-# 📊 Diagrama de Classes e Casos de Uso
+
 
 ## Diagrama de Casos de Uso
 
