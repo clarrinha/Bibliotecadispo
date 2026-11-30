@@ -33,7 +33,6 @@ export default function Login() {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <View style={styles.card}>
-        <Text style={styles.icon}>🔐</Text>
         <Text style={styles.title}>Entrar</Text>
         <Text style={styles.subtitle}>Acesso restrito à área de empréstimos</Text>
 
@@ -75,7 +74,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 24, fontWeight: "800", color: "#1A1A2E", textAlign: "center" },
   subtitle: { fontSize: 13, color: "#777", textAlign: "center", marginTop: 4, marginBottom: 24 },
   input: {
-    borderWidth: 1, borderColor: "#E0E0E8", borderRadius: 10, padding: 14,
+    borderWidth: 1, borderColor: "#e0e0e81e", borderRadius: 10, padding: 14,
     marginBottom: 12, fontSize: 15, backgroundColor: "#FAFAFC",
   },
   button: {

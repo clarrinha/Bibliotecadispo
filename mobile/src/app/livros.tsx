@@ -4,11 +4,15 @@ import {
   StyleSheet, RefreshControl, ActivityIndicator, Alert, ScrollView,
 } from "react-native";
 import { api } from "../services/api";
+import { getPapel } from "../services/auth";
 
 export default function Livros() {
+  const [papel, setPapel] = useState("aluno");
   const [livros, setLivros] = useState<any[]>([]);
   const [autores, setAutores] = useState<any[]>([]);
   const [categorias, setCategorias] = useState<any[]>([]);
+  const [busca, setBusca] = useState("");
+  const [erro, setErro] = useState("");
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
@@ -20,9 +24,23 @@ export default function Livros() {
   const [autorId, setAutorId] = useState<number | null>(null);
   const [categoriaId, setCategoriaId] = useState<number | null>(null);
 
+  const ehBibliotecario = papel === "bibliotecario";
+
   const load = useCallback(async () => {
-    const [l, a, c] = await Promise.all([api.livros(), api.autores(), api.categorias()]);
-    setLivros(l); setAutores(a); setCategorias(c);
+    try {
+      setErro("");
+      const p = await getPapel();
+      setPapel(p);
+      if (p === "bibliotecario") {
+        // O formulário de cadastro precisa das listas de autores e categorias
+        const [l, a, c] = await Promise.all([api.livros(), api.autores(), api.categorias()]);
+        setLivros(l); setAutores(a); setCategorias(c);
+      } else {
+        setLivros(await api.livros());
+      }
+    } catch (e: any) {
+      setErro(e.message || "Não foi possível carregar os livros");
+    }
   }, []);
 
   useEffect(() => {
@@ -33,6 +51,23 @@ export default function Livros() {
     setRefreshing(true);
     await load();
     setRefreshing(false);
+  };
+
+  const [solicitandoId, setSolicitandoId] = useState<number | null>(null);
+
+  const solicitar = async (livro: any) => {
+    setSolicitandoId(livro.id);
+    try {
+      await api.criarReserva(livro.id);
+      Alert.alert(
+        "Solicitação enviada",
+        `Você pediu "${livro.titulo}". O bibliotecário vai analisar. Acompanhe em Meus empréstimos.`
+      );
+    } catch (e: any) {
+      Alert.alert("Não foi possível solicitar", e.message);
+    } finally {
+      setSolicitandoId(null);
+    }
   };
 
   const resetForm = () => {
@@ -62,6 +97,15 @@ export default function Livros() {
     }
   };
 
+  const termo = busca.trim().toLowerCase();
+  const filtrados = termo
+    ? livros.filter((l) =>
+        [l.titulo, l.autor_nome, l.categoria_nome].some((campo) =>
+          String(campo || "").toLowerCase().includes(termo)
+        )
+      )
+    : livros;
+
   if (loading) {
     return (
       <View style={styles.center}>
@@ -74,12 +118,30 @@ export default function Livros() {
     <View style={styles.container}>
       <Text style={styles.title}>Livros</Text>
 
+      <TextInput
+        style={styles.search}
+        placeholder="Buscar por título, autor ou categoria"
+        value={busca}
+        onChangeText={setBusca}
+      />
+
+      {erro ? (
+        <View style={styles.erroBox}>
+          <Text style={styles.erroText}>{erro}</Text>
+          <Text style={styles.erroHint}>Puxe a tela para baixo para tentar de novo.</Text>
+        </View>
+      ) : null}
+
       <FlatList
-        data={livros}
+        data={filtrados}
         keyExtractor={(item) => String(item.id)}
         contentContainerStyle={{ paddingBottom: 100 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={["#6C5CE7"]} />}
-        ListEmptyComponent={<Text style={styles.empty}>Nenhum livro cadastrado ainda.</Text>}
+        ListEmptyComponent={
+          <Text style={styles.empty}>
+            {termo ? "Nenhum livro encontrado para essa busca." : "Nenhum livro cadastrado ainda."}
+          </Text>
+        }
         renderItem={({ item }) => (
           <View style={styles.card}>
             <View style={styles.bookIcon}>
@@ -89,19 +151,38 @@ export default function Livros() {
               <Text style={styles.cardTitle}>{item.titulo}</Text>
               <Text style={styles.cardSub}>{item.autor_nome} · {item.categoria_nome}</Text>
               <View style={styles.badgeRow}>
+                <Text style={styles.badge}>Cód. {item.id}</Text>
                 {item.ano_publicacao ? <Text style={styles.badge}>{item.ano_publicacao}</Text> : null}
                 <Text style={[styles.badge, item.quantidade === 0 && styles.badgeDanger]}>
-                  {item.quantidade} disponível(is)
+                  {item.quantidade === 0 ? "Indisponível" : `${item.quantidade} disponível(is)`}
                 </Text>
               </View>
+
+              {!ehBibliotecario && (
+                <TouchableOpacity
+                  style={[styles.solicitarButton, item.quantidade === 0 && styles.solicitarButtonAlt]}
+                  onPress={() => solicitar(item)}
+                  disabled={solicitandoId === item.id}
+                >
+                  <Text style={[styles.solicitarText, item.quantidade === 0 && styles.solicitarTextAlt]}>
+                    {solicitandoId === item.id
+                      ? "Enviando..."
+                      : item.quantidade === 0
+                        ? "Reservar"
+                        : "Solicitar empréstimo"}
+                  </Text>
+                </TouchableOpacity>
+              )}
             </View>
           </View>
         )}
       />
 
-      <TouchableOpacity style={styles.fab} onPress={() => setModalVisible(true)}>
-        <Text style={styles.fabText}>+</Text>
-      </TouchableOpacity>
+      {ehBibliotecario && (
+        <TouchableOpacity style={styles.fab} onPress={() => setModalVisible(true)}>
+          <Text style={styles.fabText}>+</Text>
+        </TouchableOpacity>
+      )}
 
       <Modal visible={modalVisible} transparent animationType="slide">
         <View style={styles.modalOverlay}>
@@ -158,8 +239,15 @@ export default function Livros() {
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16, backgroundColor: "#F7F7FB" },
   center: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: "#F7F7FB" },
-  title: { fontSize: 26, fontWeight: "800", marginBottom: 16, color: "#1A1A2E" },
+  title: { fontSize: 26, fontWeight: "800", marginBottom: 12, color: "#1A1A2E" },
+  search: {
+    borderWidth: 1, borderColor: "#E0E0E8", borderRadius: 12, padding: 12,
+    marginBottom: 14, fontSize: 15, backgroundColor: "#fff",
+  },
   empty: { textAlign: "center", color: "#999", marginTop: 40 },
+  erroBox: { backgroundColor: "#FFEDE8", borderRadius: 12, padding: 14, marginBottom: 12 },
+  erroText: { color: "#E17055", fontWeight: "700" },
+  erroHint: { color: "#B5563F", fontSize: 12, marginTop: 4 },
   card: {
     flexDirection: "row", alignItems: "flex-start", backgroundColor: "#fff",
     borderRadius: 14, padding: 14, marginBottom: 12,
@@ -171,12 +259,19 @@ const styles = StyleSheet.create({
   },
   cardTitle: { fontSize: 16, fontWeight: "700", color: "#1A1A2E" },
   cardSub: { fontSize: 13, color: "#777", marginTop: 2 },
-  badgeRow: { flexDirection: "row", gap: 8, marginTop: 8 },
+  badgeRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
   badge: {
     fontSize: 11, fontWeight: "700", color: "#6C5CE7", backgroundColor: "#F0EEFF",
     paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, overflow: "hidden",
   },
   badgeDanger: { color: "#E17055", backgroundColor: "#FFEDE8" },
+  solicitarButton: {
+    alignSelf: "flex-start", backgroundColor: "#6C5CE7", borderRadius: 10,
+    paddingVertical: 9, paddingHorizontal: 14, marginTop: 12,
+  },
+  solicitarButtonAlt: { backgroundColor: "#F0EEFF" },
+  solicitarText: { color: "#fff", fontWeight: "700", fontSize: 13 },
+  solicitarTextAlt: { color: "#6C5CE7" },
   fab: {
     position: "absolute", right: 20, bottom: 24, width: 58, height: 58, borderRadius: 29,
     backgroundColor: "#6C5CE7", justifyContent: "center", alignItems: "center",

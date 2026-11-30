@@ -43,7 +43,6 @@ export default function Registro() {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <View style={styles.card}>
-        <Text style={styles.icon}>📝</Text>
         <Text style={styles.title}>Criar conta</Text>
         <Text style={styles.subtitle}>Acesso à área de empréstimos</Text>
 

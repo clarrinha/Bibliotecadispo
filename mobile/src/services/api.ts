@@ -1,6 +1,5 @@
 import { getToken } from "./auth";
-
-const API_URL = "http://10.0.2.2:3000";
+import { API_URL } from "./config";
 
 async function authHeaders() {
   const token = await getToken();
@@ -36,24 +35,34 @@ async function patch(path: string, auth = false) {
 }
 
 export const api = {
+  // Leitura aberta
   livros: () => get("/api/livros"),
   autores: () => get("/api/autores"),
   categorias: () => get("/api/categorias"),
-  membros: () => get("/api/membros"),
   dashboard: () => get("/api/dashboard"),
 
+  // Exigem login (membros: só bibliotecário; empréstimos: aluno vê só os dele)
+  membros: () => get("/api/membros", true),
   emprestimos: () => get("/api/emprestimos", true),
   emprestimosAtivos: () => get("/api/emprestimos/ativos", true),
 
+  // Cadastros: só bibliotecário
   criarAutor: (data: { nome: string; nacionalidade?: string; data_nascimento?: string }) =>
-    post("/api/autores", data),
+    post("/api/autores", data, true),
   criarCategoria: (data: { nome: string; descricao?: string }) =>
-    post("/api/categorias", data),
+    post("/api/categorias", data, true),
   criarLivro: (data: { titulo: string; ano_publicacao?: number; autor_id: number; categoria_id: number; quantidade?: number }) =>
-    post("/api/livros", data),
+    post("/api/livros", data, true),
   criarMembro: (data: { nome: string; email: string; telefone?: string }) =>
-    post("/api/membros", data),
+    post("/api/membros", data, true),
 
+  // Solicitações de empréstimo (aluno pede; bibliotecário aprova ou recusa)
+  reservas: () => get("/api/reservas", true),
+  criarReserva: (livro_id: number) => post("/api/reservas", { livro_id }, true),
+  atenderReserva: (id: number) => patch(`/api/reservas/${id}/atender`, true),
+  cancelarReserva: (id: number) => patch(`/api/reservas/${id}/cancelar`, true),
+
+  // Empréstimos: só bibliotecário
   criarEmprestimo: (data: { membro_id: number; livro_id: number; dias?: number }) =>
     post("/api/emprestimos", data, true),
   devolverEmprestimo: (id: number) => patch(`/api/emprestimos/${id}/devolver`, true),
