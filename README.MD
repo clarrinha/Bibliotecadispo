@@ -330,9 +330,9 @@ Projeto desenvolvido para fins acadêmicos na disciplina de Programação para d
 
 ## Diagrama de Casos de Uso
 
-![Diagrama de Casos de Uso](doc/diagrama%20de%20casos%20de%20uso.jpg)
+
 ![Diagrama de Casos de uso](image.png)
 ![Diagrama de Casos de uso](image-1.png)
 ## Diagrama de Classes
 ![Diagrama de Classes](image-2.png)
-![Diagrama de Classes](doc/diagrama%20de%20classes.jpg)
+
