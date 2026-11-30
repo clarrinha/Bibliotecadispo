@@ -20,7 +20,9 @@ O Sistema de Gerenciamento de Biblioteca Online foi desenvolvido com o objetivo 
 O sistema permite o gerenciamento completo do acervo bibliográfico, incluindo cadastro de livros, autores, categorias, membros, empréstimos e reservas, centralizando todas as informações em um único ambiente.
 
 ---
-
+# Link para Download do app 
+https://expo.dev/accounts/clarafabio/projects/mobile/builds/fc4e317f-2a6f-4dc6-af23-a33561b217f0
+---
 #  Objetivos
 
 - Automatizar o gerenciamento de bibliotecas;
