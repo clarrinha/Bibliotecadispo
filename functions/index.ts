@@ -9,7 +9,7 @@ dotenv.config();
 
 const app = express();
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '5mb' }));
 
 const JWT_SECRET: string = process.env.JWT_SECRET || 'troque-essa-chave-depois';
 
@@ -26,6 +26,7 @@ const pool = new Pool({
 
 async function prepararBanco() {
   try {
+    await pool.query('ALTER TABLE membros ADD COLUMN IF NOT EXISTS foto TEXT');
     await pool.query(`
       CREATE TABLE IF NOT EXISTS usuarios (
         id            SERIAL PRIMARY KEY,
@@ -37,7 +38,7 @@ async function prepararBanco() {
         data_cadastro TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
       )
     `);
-   
+     await pool.query('ALTER TABLE livros ADD COLUMN IF NOT EXISTS descricao TEXT');
     await pool.query("ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS papel VARCHAR(20) NOT NULL DEFAULT 'aluno'");
     await pool.query('ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS membro_id INTEGER REFERENCES membros(id) ON DELETE SET NULL');
 
@@ -283,14 +284,14 @@ app.get('/api/livros', async (req, res) => {
 });
 
 app.post('/api/livros', autenticar, apenasBibliotecario, async (req, res) => {
-  const { titulo, ano_publicacao, autor_id, categoria_id, quantidade } = req.body;
+  const { titulo, ano_publicacao, autor_id, categoria_id, quantidade, descricao } = req.body;
   if (!titulo || !autor_id || !categoria_id) {
     return res.status(400).json({ error: 'titulo, autor_id e categoria_id são obrigatórios' });
   }
   try {
     const result = await pool.query(
-      'INSERT INTO livros (titulo, ano_publicacao, autor_id, categoria_id, quantidade) VALUES ($1, $2, $3, $4, $5) RETURNING *',
-      [titulo, ano_publicacao || null, autor_id, categoria_id, quantidade ?? 1]
+      'INSERT INTO livros (titulo, ano_publicacao, autor_id, categoria_id, quantidade, descricao) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *',
+      [titulo, ano_publicacao || null, autor_id, categoria_id, quantidade ?? 1, descricao || null]
     );
     res.status(201).json(result.rows[0]);
   } catch (err: any) {
@@ -300,16 +301,17 @@ app.post('/api/livros', autenticar, apenasBibliotecario, async (req, res) => {
 
 app.put('/api/livros/:id', autenticar, apenasBibliotecario, async (req, res) => {
   const { id } = req.params;
-  const { titulo, ano_publicacao, autor_id, categoria_id, quantidade } = req.body;
+  const { titulo, ano_publicacao, autor_id, categoria_id, quantidade, descricao } = req.body;
   if (!titulo || !autor_id || !categoria_id) {
     return res.status(400).json({ error: 'titulo, autor_id e categoria_id são obrigatórios' });
   }
   try {
     const result = await pool.query(
       `UPDATE livros
-       SET titulo = $1, ano_publicacao = $2, autor_id = $3, categoria_id = $4, quantidade = $5
-       WHERE id = $6 RETURNING *`,
-      [titulo, ano_publicacao || null, autor_id, categoria_id, quantidade ?? 1, id]
+       SET titulo = $1, ano_publicacao = $2, autor_id = $3, categoria_id = $4, quantidade = $5,
+           descricao = COALESCE($6, descricao)
+       WHERE id = $7 RETURNING *`,
+      [titulo, ano_publicacao || null, autor_id, categoria_id, quantidade ?? 1, descricao || null, id]
     );
     if (result.rows.length === 0) return res.status(404).json({ error: 'Livro não encontrado' });
     res.json(result.rows[0]);
@@ -317,7 +319,6 @@ app.put('/api/livros/:id', autenticar, apenasBibliotecario, async (req, res) => 
     res.status(500).json({ error: err.message });
   }
 });
-
 app.delete('/api/livros/:id', autenticar, apenasBibliotecario, async (req, res) => {
   try {
     const result = await pool.query('DELETE FROM livros WHERE id = $1 RETURNING id', [req.params.id]);
@@ -342,12 +343,12 @@ app.get('/api/membros', autenticar, apenasBibliotecario, async (req, res) => {
 });
 
 app.post('/api/membros', autenticar, apenasBibliotecario, async (req, res) => {
-  const { nome, email, telefone } = req.body;
+  const { nome, email, telefone, foto } = req.body;
   if (!nome || !email) return res.status(400).json({ error: 'Nome e email são obrigatórios' });
   try {
     const result = await pool.query(
-      'INSERT INTO membros (nome, email, telefone) VALUES ($1, $2, $3) RETURNING *',
-      [nome, email, telefone || null]
+      'INSERT INTO membros (nome, email, telefone, foto) VALUES ($1, $2, $3, $4) RETURNING *',
+      [nome, email, telefone || null, foto || null]
     );
     res.status(201).json(result.rows[0]);
   } catch (err: any) {
@@ -358,12 +359,12 @@ app.post('/api/membros', autenticar, apenasBibliotecario, async (req, res) => {
 
 app.put('/api/membros/:id', autenticar, apenasBibliotecario, async (req, res) => {
   const { id } = req.params;
-  const { nome, email, telefone } = req.body;
+  const { nome, email, telefone, foto } = req.body;
   if (!nome || !email) return res.status(400).json({ error: 'Nome e email são obrigatórios' });
   try {
     const result = await pool.query(
-      'UPDATE membros SET nome = $1, email = $2, telefone = $3 WHERE id = $4 RETURNING *',
-      [nome, email, telefone || null, id]
+      'UPDATE membros SET nome = $1, email = $2, telefone = $3, foto = COALESCE($4, foto) WHERE id = $5 RETURNING *',
+      [nome, email, telefone || null, foto || null, id]
     );
     if (result.rows.length === 0) return res.status(404).json({ error: 'Membro não encontrado' });
     res.json(result.rows[0]);

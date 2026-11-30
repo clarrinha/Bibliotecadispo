@@ -26,7 +26,8 @@ CREATE TABLE IF NOT EXISTS livros (
     ano_publicacao  INTEGER,
     autor_id        INTEGER NOT NULL REFERENCES autores(id) ON DELETE RESTRICT,
     categoria_id    INTEGER NOT NULL REFERENCES categorias(id) ON DELETE RESTRICT,
-    quantidade      INTEGER NOT NULL DEFAULT 1 CHECK (quantidade >= 0)
+    quantidade      INTEGER NOT NULL DEFAULT 1 CHECK (quantidade >= 0),
+    descricao       TEXT
 );
 
 
@@ -35,6 +36,7 @@ CREATE TABLE IF NOT EXISTS membros (
     nome          VARCHAR(150) NOT NULL,
     email         VARCHAR(150) NOT NULL UNIQUE,
     telefone      VARCHAR(20),
+    foto          TEXT,
     data_cadastro TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
